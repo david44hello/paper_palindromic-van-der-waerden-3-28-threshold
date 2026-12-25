@@ -1,0 +1,361 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\usepackage{xurl}
+\emergencystretch=2em
+
+\hypersetup{
+  pdftitle={The Palindromic van der Waerden Thresholds for (3, 28) Are (728, 743)},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Palindromic van der Waerden Thresholds for (3, 28)]{The Palindromic van der Waerden Thresholds for (3, 28) Are (728, 743)}
+\author{Dave Goel}
+\subjclass[2020]{Primary 05D10; Secondary 11B25, 68T20}
+\keywords{palindromic van der Waerden numbers, arithmetic progressions, SAT encoding, LRAT proof checking}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25565468}{December 23, 2026, 12:18 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/YPWGH.JDZZJ}{mathpreprints.org/YPWGH.JDZZJ}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+A palindromic red--blue coloring of $\{1,\ldots,n\}$ is admissible for $(3,28)$ if it reads identically from both ends and contains neither a monochromatic red $3$-term arithmetic progression nor a monochromatic blue $28$-term arithmetic progression. Following Ahmed, Kullmann, and Snevily~\cite{AKS2014}, the palindromic van der Waerden number $\mathrm{pdw}(2;3,28) = (p,q)$ consists of the largest integer $p$ such that every length $1 \le n \le p$ admits an admissible coloring and the smallest integer $q$ such that no length $n \ge q$ admits an admissible coloring; they conjectured the threshold pair $(728,743)$. Using parity-preserving end deletion together with two published admissible witnesses of lengths $727$ and $742$, we confirm that every odd length $n \le 727$ and every even length $n \le 742$ (hence every $1 \le n \le 728$) is admissible, reducing $\mathrm{pdw}(2;3,28) = (728,743)$ to the two finite exclusions at odd length $729$ and even length $744$. We give self-contained canonical DIMACS CNF specifications directly from the mathematical definition for both \texttt{mirror-729.cnf} ($729$ variables, $142{,}701$ clauses) and \texttt{mirror-744.cnf} ($744$ variables, $148{,}638$ clauses), and report complete independent binary LRAT unsatisfiability verification for both formulas using unmodified public Cube-and-Conquer and LRAT proof-checking tools (\texttt{March}, \texttt{CaDiCaL}, and \texttt{LRAT-Trim}). Version~1 established the odd exclusion at length $729$ ($p = 728$); this second version adds the completed even exclusion at length $744$ ($982{,}019$ verified terminal leaves, $11.429$~TiB of binary LRAT certificates checked twice with \texttt{LRAT-Trim}, zero failures), completely settling $\mathrm{pdw}(2;3,28) = (728,743)$ with palindromic span $\mathrm{pds}(2;3,28) = 15$.\footnotemark[2]
+\end{abstract}
+
+\footnotetext[1]{Public chronology (UTC; \href{https://mathpreprints.org/YPWGH.JDZZJ}{mathpreprints.org/YPWGH.JDZZJ} and \href{https://github.com/david44hello/paper_palindromic-van-der-waerden-3-28-threshold/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-23, 12:18 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25565468}{doi:10.5281/zenodo.25565468} (latest \href{https://doi.org/10.5281/zenodo.25565467}{25565467}) \textperiodcentered{} \href{https://github.com/david44hello/paper_palindromic-van-der-waerden-3-28-threshold/tree/v1}{GitHub v1} \textperiodcentered{} \href{https://mathpreprints.org/YPWGH.JDZZJ/mv1/}{mv1}
+\item \textbf{2026-12-25, 10:40 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25626697}{doi:10.5281/zenodo.25626697} \textperiodcentered{} \href{https://github.com/david44hello/paper_palindromic-van-der-waerden-3-28-threshold/tree/v2}{GitHub v2} \textperiodcentered{} \href{https://mathpreprints.org/YPWGH.JDZZJ/mv2/}{mv2}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+
+\section{Introduction and Main Reduction}
+
+Let $n \ge 1$ be an integer. A red--blue coloring of $\{1,\ldots,n\}$ is a word $w = w_1 w_2 \cdots w_n \in \{R,B\}^n$, where $R$ denotes red and $B$ denotes blue.
+
+\begin{definition}[Admissible palindromic coloring and threshold pair {\cite[Definition~5.3]{AKS2014}}]\label{def:admissible}
+A coloring $w \in \{R,B\}^n$ is \emph{palindromic} if $w_i = w_{n+1-i}$ for every $1 \le i \le n$. It is \emph{admissible} for $(3,28)$ if it is palindromic and contains neither:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item a red $3$-term arithmetic progression: positions $a, a+d, a+2d \in \{1,\ldots,n\}$ with $d \ge 1$ and $w_a = w_{a+d} = w_{a+2d} = R$; nor
+\item a blue $28$-term arithmetic progression: positions $a+jd \in \{1,\ldots,n\}$ ($0 \le j < 28$) with $d \ge 1$ and $w_{a+jd} = B$ for all $0 \le j < 28$.
+\end{enumerate}
+The \emph{palindromic van der Waerden number} for $(3,28)$ is the pair $\mathrm{pdw}(2;3,28) = (p,q)$ where:
+\begin{itemize}[leftmargin=2em]
+\item the \emph{first threshold} $p$ is the largest nonnegative integer such that every length $1 \le n \le p$ admits an admissible coloring; and
+\item the \emph{second threshold} $q$ is the smallest positive integer such that no length $n \ge q$ admits an admissible coloring.
+\end{itemize}
+The \emph{palindromic span} is $\mathrm{pds}(2;3,28) := q - p$.
+\end{definition}
+
+Unlike unrestricted van der Waerden colorings, palindromic admissibility is not monotone across consecutive lengths: reflection symmetry couples positions according to parity, so an even length may admit an admissible coloring even after a smaller odd length fails. Accordingly, Ahmed, Kullmann, and Snevily~\cite[Definition~5.3, Theorem~5.1, Table~7]{AKS2014} track the threshold pair $(p,q)$ for palindromic $(3,t)$ colorings. Exact values in~\cite{AKS2014} (and OEIS~\texttt{A198684}, \texttt{A198685}) end at $t = 27$, and they conjectured $\mathrm{pdw}(2;3,28) = (728,743)$ with span $15$.
+
+\begin{theorem}[Reduction to lengths $729$ and $744$ {\cite[Theorem~5.1]{AKS2014}}]\label{thm:main-reduction}
+Every odd length $1 \le n \le 727$ and every even length $2 \le n \le 742$ admits an admissible palindromic $(3,28)$ coloring; in particular, every integer length $1 \le n \le 728$ is admissible. Consequently:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item if length $729$ admits no admissible palindromic $(3,28)$ coloring, then the largest admissible odd length is $727$ and the first threshold is $p = 728$; and
+\item if neither length $729$ nor length $744$ admits an admissible palindromic $(3,28)$ coloring, then the largest admissible even length is $742$, no length $n \ge 743$ is admissible, the complete threshold pair is $\mathrm{pdw}(2;3,28) = (728,743)$, and the palindromic span is $\mathrm{pds}(2;3,28) = 15$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope and changes in Version~2]\label{rem:status}
+Theorem~\ref{thm:main-reduction} (Section~\ref{sec:witnesses}) and the exact propositional encodings of lengths~$729$ and~$744$ (Section~\ref{sec:cnf}) are completely self-contained. Version~1 (December~23, 2026) established the odd-length exclusion at $n = 729$ via independent LRAT verification of \texttt{mirror-729.cnf} ($1{,}024/1{,}024$ depth-$10$ cubes, yielding $p = 728$). Version~2 adds the completed independent binary LRAT verification of \texttt{mirror-744.cnf} using unmodified public tools (\texttt{March}~\cite{Heule2012,March}, \texttt{CaDiCaL}~\cite{CaDiCaL2024,Pollitt2023}, and \texttt{LRAT-Trim}~\cite{LRAT2017,Pollitt2023,LRATTrim}), ruling out all even lengths $n \ge 744$ and thereby settling the complete $(3,28)$ threshold pair $\mathrm{pdw}(2;3,28) = (728,743)$ (Corollary~\ref{cor:main-result}).
+\end{remark}
+
+\section{Parity Descent and Admissible Witnesses Through Lengths 727 and 742}\label{sec:witnesses}
+
+We first record the elementary parity-preserving symmetry reduction of Ahmed, Kullmann, and Snevily~\cite[Lemma~5.1]{AKS2014}.
+
+\begin{lemma}[Parity-preserving end deletion {\cite[Lemma~5.1]{AKS2014}}]\label{lem:parity}
+If $n \ge 3$ and $w = w_1 \cdots w_n \in \{R,B\}^n$ is an admissible palindromic $(3,28)$ coloring of length $n$, then the trimmed word $w' = w_2 w_3 \cdots w_{n-1} \in \{R,B\}^{n-2}$ is an admissible palindromic $(3,28)$ coloring of length $n-2$. Consequently:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item an admissible coloring of length $n$ yields an admissible coloring of every positive length $m \le n$ with $m \equiv n \pmod{2}$; and
+\item if length $n_0$ admits no admissible coloring, then no length $n \ge n_0$ with $n \equiv n_0 \pmod{2}$ admits an admissible coloring.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Index $w'$ by $1 \le j \le n-2$ via $w'_j = w_{j+1}$. For every $1 \le j \le n-2$, reflection symmetry of $w$ gives
+\[
+  w'_{(n-2)+1-j} = w'_{n-1-j} = w_{n-j} = w_{n+1-(j+1)} = w_{j+1} = w'_j,
+\]
+so $w'$ is palindromic. Moreover, translation by $+1$ maps any monochromatic arithmetic progression $a, a+d, \ldots, a+(k-1)d$ in $\{1,\ldots,n-2\}$ to a monochromatic arithmetic progression $(a+1), (a+1)+d, \ldots, (a+1)+(k-1)d$ of the same color, length $k$, and positive step $d$ in $\{2,\ldots,n-1\} \subset \{1,\ldots,n\}$. Since $w$ avoids red $3$-term and blue $28$-term arithmetic progressions, so does $w'$.
+
+Iterating this operation $(n-m)/2$ times gives~(i). Statement~(ii) is the contrapositive of~(i): deleting $(n-n_0)/2$ positions from each end of an admissible coloring of length $n \ge n_0$ with $n \equiv n_0 \pmod{2}$ would leave its middle $n_0$ positions as an admissible coloring of length $n_0$.
+\end{proof}
+
+\begin{proposition}[Admissible colorings for all odd $n \le 727$ and all even $n \le 742$]\label{prop:witnesses}
+Admissible palindromic $(3,28)$ colorings exist for lengths $727$ and $742$, and hence for every odd length $1 \le n \le 727$, every even length $2 \le n \le 742$, and in particular every positive length $n \le 728$.
+\end{proposition}
+
+\begin{proof}
+Table~\ref{tab:witnesses} lists the red positions in the left halves of two published admissible palindromic $(3,28)$ colorings from~\cite[Table~A.15]{AKS2014}, of lengths $n = 727$ ($33$ left-half red positions, $66$ red positions in total, with center position $364$ colored blue) and $n = 742$ ($34$ left-half red positions, $68$ red positions in total). In each case, coloring position $n+1-i$ red for every listed left-half index $i$ and coloring all remaining positions blue produces a palindromic word of length $n$.
+
+\begin{table}[t]
+\centering
+\caption{Left-half red positions $i \le \lfloor n/2 \rfloor$ for the published admissible colorings of lengths $727$ and $742$~\cite[Table~A.15]{AKS2014}, together with the length-$728$ coloring derived by deleting seven positions from each end of the length-$742$ word ($i \mapsto i-7$). For each listed $i$, position $n+1-i$ is also red; all unlisted positions are blue.}
+\label{tab:witnesses}
+\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+\toprule
+Length $n$ & Left-half red positions $i$ (total red count) \\
+\midrule
+$727$ (published \cite[Table~A.15]{AKS2014}) &
+  $27, 33, 47, 56, 76, 90, 101, 121, 134, 150, 158,$ \\
+  & $159, 172, 174, 187, 188, 193, 203, 206, 222, 245, 261,$ \\
+  & $264, 274, 280, 293, 295, 309, 324, 333, 346, 351, 362$ \quad ($66$ red) \\
+\addlinespace[4pt]
+$742$ (published \cite[Table~A.15]{AKS2014}) &
+  $22, 45, 47, 52, 78, 89, 91, 115, 127, 128, 138, 146,$ \\
+  & $150, 158, 159, 169, 184, 212, 213, 233, 251, 252, 256, 262,$ \\
+  & $275, 287, 295, 305, 306, 314, 336, 349, 363, 370$ \quad ($68$ red) \\
+\addlinespace[4pt]
+$728$ (derived from $742$ by &
+  $15, 38, 40, 45, 71, 82, 84, 108, 120, 121, 131, 139,$ \\
+trimming $7$ positions from each end) &
+  $143, 151, 152, 162, 177, 205, 206, 226, 244, 245, 249, 255,$ \\
+  & $268, 280, 288, 298, 299, 307, 329, 342, 356, 363$ \quad ($68$ red) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Direct finite checking over all pairs of positive integers $(a,d)$ with $a+2d \le n$ (for red triples) and $a+27d \le n$ (for blue $28$-term progressions) confirms that both published words contain at least one position of the opposite color in every progression of the forbidden length, so both are admissible. Applying Lemma~\ref{lem:parity} seven times to the length-$742$ witness---deleting seven positions from each end and shifting every index down by $7$, which leaves all $34$ left-half red positions intact since the smallest red index in the length-$742$ word is $22 > 7$---yields the admissible length-$728$ coloring shown in the third row of Table~\ref{tab:witnesses}.
+
+By Lemma~\ref{lem:parity}(i), the admissible coloring of length $727$ yields admissible colorings of all odd lengths $1 \le n \le 727$, and the admissible coloring of length $742$ yields admissible colorings of all even lengths $2 \le n \le 742$. Combining both parities shows that every length $1 \le n \le 728$ is admissible.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-reduction}]
+Proposition~\ref{prop:witnesses} establishes that all odd lengths $1 \le n \le 727$ and all even lengths $2 \le n \le 742$ (hence all $1 \le n \le 728$) are admissible.
+
+For~(i), assume length $729$ admits no admissible coloring. By Lemma~\ref{lem:parity}(ii), no odd length $n \ge 729$ admits an admissible coloring, so $727$ is the largest admissible odd length. Since every length up to $728$ is admissible while $729$ fails, the first threshold is $p = 728$.
+
+For~(ii), assume further that length $744$ admits no admissible coloring. By Lemma~\ref{lem:parity}(ii), no even length $n \ge 744$ admits an admissible coloring, so $742$ is the largest admissible even length. Every integer $n \ge 743$ is either odd with $n \ge 743 > 729$ or even with $n \ge 744$, and therefore admits no admissible coloring, whereas $742$ is admissible. Hence the second threshold is $q = 743$, giving $\mathrm{pdw}(2;3,28) = (728,743)$ and $\mathrm{pds}(2;3,28) = 743 - 728 = 15$.
+\end{proof}
+
+\section{Exact Self-Contained Propositional Encodings of Lengths 729 and 744}\label{sec:cnf}
+
+To isolate both finite exclusions at $n \in \{729, 744\}$ directly from Definition~\ref{def:admissible} without reliance on custom software, we define the canonical Boolean formula $\Phi_n$ for any $n \ge 28$.
+
+Introduce $n$ Boolean variables $X_1, X_2, \ldots, X_n$, where $X_i = \mathrm{true}$ encodes $w_i = R$ (position $i$ is red) and $X_i = \mathrm{false}$ encodes $w_i = B$ (position $i$ is blue). Define the conjunctive normal form (CNF) formula $\Phi_n$ as the conjunction of the following three clause families:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+\item \emph{Reflection symmetry:} for every $1 \le i \le \lfloor n/2 \rfloor$, require both binary clauses
+\[
+  (\neg X_i \lor X_{n+1-i}), \qquad (X_i \lor \neg X_{n+1-i}).
+\]
+\item \emph{No red $3$-term arithmetic progression:} for all integers $a, d \ge 1$ with $a + 2d \le n$, require the ternary clause
+\[
+  \neg X_a \lor \neg X_{a+d} \lor \neg X_{a+2d}.
+\]
+\item \emph{No blue $28$-term arithmetic progression:} for all integers $a, d \ge 1$ with $a + 27d \le n$, require the $28$-literal clause
+\[
+  X_a \lor X_{a+d} \lor \cdots \lor X_{a+27d}.
+\]
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Exact clause-family counts for the canonical DIMACS CNF instances \texttt{mirror-729.cnf} (\texttt{p cnf 729 142701}) and \texttt{mirror-744.cnf} (\texttt{p cnf 744 148638}).}
+\label{tab:cnf}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Clause family & Mathematical condition & Width & $n = 729$ & $n = 744$ \\
+\midrule
+Reflection symmetry & $1 \le i \le \lfloor n/2 \rfloor$, $X_i \leftrightarrow X_{n+1-i}$ & $2$ & $728$ & $744$ \\
+Forbidden red $3$-APs & $a,d \ge 1$, $a + 2d \le n$ & $3$ & $132{,}496$ & $138{,}012$ \\
+Forbidden blue $28$-APs & $a,d \ge 1$, $a + 27d \le n$ & $28$ & $9{,}477$ & $9{,}882$ \\
+\midrule
+Total & $n$ Boolean variables $X_1,\ldots,X_n$ & --- & $142{,}701$ & $148{,}638$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Exact encoding bijection and canonical DIMACS instances]\label{prop:cnf}
+For every $n \ge 28$, truth assignments satisfying $\Phi_n$ are in bijection with admissible palindromic $(3,28)$ colorings of $\{1,\ldots,n\}$. In particular, $\Phi_{729}$ has $729$ variables and $142{,}701$ clauses, and $\Phi_{744}$ has $744$ variables and $148{,}638$ clauses, partitioned as in Table~\ref{tab:cnf}.
+\end{proposition}
+
+\begin{proof}
+Identify each truth assignment $\tau \colon \{X_1,\ldots,X_n\} \to \{\mathrm{true},\mathrm{false}\}$ with the word $w \in \{R,B\}^n$ defined by $w_i = R \iff \tau(X_i) = \mathrm{true}$. Family~1 holds if and only if $\tau(X_i) = \tau(X_{n+1-i})$ for all $1 \le i \le \lfloor n/2 \rfloor$, which is equivalent to $w$ being palindromic (when $n$ is odd, the center index $(n+1)/2$ is self-symmetric; when $n$ is even, every index pairs uniquely with $n+1-i \ne i$). Family~2 holds if and only if no $3$-term arithmetic progression is entirely red, and Family~3 holds if and only if every $28$-term arithmetic progression contains at least one red position, i.e., no $28$-term arithmetic progression is entirely blue.
+
+For $n = 729$: Family~1 contributes $2 \cdot 364 = 728$ clauses; Family~2 ranges over $1 \le d \le 364$ and $1 \le a \le 729 - 2d$, contributing $\sum_{d=1}^{364} (729 - 2d) = 364^2 = 132{,}496$ clauses; Family~3 ranges over $1 \le d \le 26$ and $1 \le a \le 729 - 27d$, contributing $\sum_{d=1}^{26} (729 - 27d) = 27 \cdot \frac{26 \cdot 27}{2} = 9{,}477$ clauses. Summing gives $728 + 132{,}496 + 9{,}477 = 142{,}701$.
+
+For $n = 744$: Family~1 contributes $2 \cdot 372 = 744$ clauses; Family~2 ranges over $1 \le d \le 371$ and $1 \le a \le 744 - 2d$, contributing
+\[
+  \sum_{d=1}^{371} (744 - 2d) = 371 \cdot 744 - 371 \cdot 372 = 371 \cdot 372 = 138{,}012
+\]
+clauses; Family~3 ranges over $1 \le d \le 27$ and $1 \le a \le 744 - 27d$, contributing
+\[
+  \sum_{d=1}^{27} (744 - 27d) = 27 \cdot 744 - 27 \cdot \frac{27 \cdot 28}{2} = 27 \cdot (744 - 378) = 27 \cdot 366 = 9{,}882
+\]
+clauses. Summing gives $744 + 138{,}012 + 9{,}882 = 148{,}638$.
+\end{proof}
+
+In standard DIMACS format, variable $X_i$ is represented by the positive integer $i$, its negation $\neg X_i$ by $-i$, tokens on each line are separated by single ASCII spaces, each clause terminates with \texttt{0}, and every line ends with a single Unix LF newline (\texttt{0x0A}). Ordering Family~1 by increasing $i$ (emitting $-i\ (n+1-i)\ 0$ and $i\ -(n+1-i)\ 0$ for each $i$), followed by Family~2 ordered by increasing $d$ and within each $d$ by increasing $a$ (literals in increasing index order), and then Family~3 ordered by increasing $d$ and within each $d$ by increasing $a$ (literals in increasing index order), uniquely specifies both canonical files:
+\begin{itemize}[leftmargin=2em]
+\item \texttt{mirror-729.cnf} (header \texttt{p cnf 729 142701}), SHA-256 digest
+\par\smallskip\noindent\hspace*{1em}{\footnotesize\nolinkurl{75ee275bbe206ea4d0af87dedd31c78a60198e41a0946f3aabd6a48a592d1816}}\par\smallskip
+\item \texttt{mirror-744.cnf} (header \texttt{p cnf 744 148638}, $3{,}418{,}416$~bytes), SHA-256 digest
+\par\smallskip\noindent\hspace*{1em}{\footnotesize\nolinkurl{5a9e77e618f78f68dc941809074d708da07c439db307bca78618daef3c5a1331}}\par
+\end{itemize}
+Neither canonical formula contains any case assumptions or auxiliary symmetry-breaking clauses beyond Definition~\ref{def:admissible}.
+
+As an elementary sanity check on the odd encoding, the center position $365$ of length~$729$ cannot be red.
+
+\begin{proposition}[Forced blue center for odd length $729$ {\cite{AKS2014}}]\label{prop:center-red}
+The augmented formula $\Phi_{729} \land X_{365}$ is unsatisfiable. Equivalently, every admissible palindromic $(3,28)$ coloring of length $729$ must color position $365$ blue.
+\end{proposition}
+
+\begin{proof}
+Suppose $\tau$ satisfies $\Phi_{729}$ with $\tau(X_{365}) = \mathrm{true}$. For every $1 \le d \le 364$, reflection symmetry (Family~1) gives $\tau(X_{365-d}) = \tau(X_{365+d})$. Since $(365-d, 365, 365+d)$ is a $3$-term arithmetic progression in $\{1,\ldots,729\}$, the Family~2 clause $\neg X_{365-d} \lor \neg X_{365} \lor \neg X_{365+d}$ forces $\tau(X_{365-d}) = \tau(X_{365+d}) = \mathrm{false}$. Hence all $364$ positions $1,2,\ldots,364$ are blue, violating the Family~3 clause $X_1 \lor X_2 \lor \cdots \lor X_{28}$.
+\end{proof}
+
+\section{Independent Cube-and-Conquer LRAT Verification}\label{sec:verification}
+
+Because Theorem~\ref{thm:main-reduction} is unconditional, establishing $\mathrm{pdw}(2;3,28) = (728,743)$ reduces to certifying the unsatisfiability of \texttt{mirror-729.cnf} and \texttt{mirror-744.cnf}. Both formulas were refuted using unmodified open-source Cube-and-Conquer and LRAT tools (\texttt{March}~\cite{Heule2012,March}, \texttt{CaDiCaL}~\cite{CaDiCaL2024,Pollitt2023}, and \texttt{LRAT-Trim}~\cite{LRAT2017,Pollitt2023,LRATTrim}).
+
+\subsection{Odd Length \texorpdfstring{$729$}{729} (Completed in Version~1)}
+
+Using \texttt{March}~\cite{Heule2012,March}, $\Phi_{729}$ was partitioned at depth~$10$ into $2^{10} = 1{,}024$ pairwise disjoint assumption cubes (\texttt{m10.icnf}, SHA-256 digest {\footnotesize\nolinkurl{051aa6d8e5060ee5c0f016e4f3b2b35d491444c2ce88874ba0923f5db58169f5}}), each specifying $10$ signed literals on distinct variables. Harder cubes were further subdivided adaptively with \texttt{March} into complete binary decision subtrees (up to six refinement levels), with every subtree verified to be a pairwise disjoint exact cover of measure~$1$.
+
+Every terminal leaf LRAT refutation was checked twice with \texttt{LRAT-Trim}~\cite{LRATTrim} (using \texttt{-{}-forward -{}-rup} or \texttt{-{}-no-trim}) on identical proof bytes against the leaf CNF rebuilt from \texttt{mirror-729.cnf}, confirming derivation of the empty clause across all $1{,}024/1{,}024$ depth-$10$ cubes with zero open cases and zero faults. Full compressed LRAT proof files are archived on disk for $1{,}015$ of the $1{,}024$ cases; for the remaining $9$ largest cases ($511$, $767$, $895$, $959$, $1007$, $1019$, $1021$, $1022$, $1023$), every terminal leaf passed both \texttt{LRAT-Trim} checks with recorded SHA-256 checksums and retained proof samples re-verified on disk, with full storage of those $9$ cases scheduled in January on new archive drives.
+
+\subsection{Even Length \texorpdfstring{$744$}{744} (New in Version~2)}
+
+To rule out length~$744$ directly by public-tool LRAT proof checking, we carried out an exhaustive Cube-and-Conquer LRAT verification of \texttt{mirror-744.cnf}:
+
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \emph{Root partition and multi-step binary refinements:} Using \texttt{March}~\cite{Heule2012,March}, $\Phi_{744}$ was first partitioned at depth~$10$ into $R = 2^{10} = 1{,}024$ assumption cubes (\texttt{m10\_744.icnf}, SHA-256 digest {\footnotesize\nolinkurl{d3b267c5720029ab4b2d6332cf740c20a4bc9e11d63bb3ac97f7ed954180e871}}), each specifying $10$ signed literals on distinct variables. Harder cubes were adaptively subdivided by invoking \texttt{March} at depth~$4$ to replace a single parent cube by a complete binary decision subtree of depth at most~$4$ (restoring the complementary literal at any lookahead-pruned branch so every refinement subtree is a complete binary partition of its parent cube). Across the entire search there were $S = 65{,}403$ multi-step refinement events---specifically $65{,}353$ full depth-$4$ subtrees of $16$ children and $50$ subtrees of $15$ children, creating $1{,}046{,}398$ child cubes in total---reaching at most $10$ sequential refinement steps beneath a root cube and at most $10 + 10 \cdot 4 = 50$ assumed literals per terminal leaf. Counting leaves across the refinement forest gives
+\[
+  N_{\mathrm{leaf}} = R + \sum_{s=1}^{S} (c_s - 1) = 1{,}024 + (1{,}046{,}398 - 65{,}403) = 982{,}019
+\]
+terminal leaves ($S + N_{\mathrm{leaf}} = 1{,}047{,}422$ ledger records in all). Expanding each refinement subtree into single-variable binary splits gives a forest of $1{,}024$ full binary trees with $N_{\mathrm{leaf}} - R = 980{,}995$ elementary binary branch nodes beneath the depth-$10$ roots ($982{,}018$ from the empty root).
+\item \emph{Structural cover verification:} Both \texttt{m10\_744.icnf} and every one of the $65{,}403$ refinement subtrees were verified recursively as complete binary decision trees: at each internal binary branch node, all leaf suffixes share a single fresh variable $v \in \{1,\ldots,744\}$ absent from the parent prefix, partitioned into nonempty $+v$ and $-v$ subtrees with no duplicate variables, no contradictory literals, and no overlapping paths. Independent traversal from all $1{,}024$ roots confirmed zero duplicate paths, zero missing or unreachable nodes, exact prefix inheritance at every refinement edge, and exact rational cover measure
+\[
+  \sum_{L} 2^{-|L|} = 1
+\]
+over all $982{,}019$ terminal leaves $L$. Hence every truth assignment to $X_1,\ldots,X_{744}$ satisfies a unique terminal leaf cube.
+\item \emph{Proof generation and redundant \texttt{LRAT-Trim} checking:} For each terminal leaf $L = (\ell_1,\ldots,\ell_m)$, the leaf DIMACS formula is formed by updating the header of \texttt{mirror-744.cnf} to \texttt{p cnf 744} $(148{,}638 + m)$ and appending the $m$ unit clauses $\ell_1\ 0, \ldots, \ell_m\ 0$. A binary LRAT refutation of $\Phi_{744} \land \bigwedge_{j=1}^m \ell_j$ was produced by unmodified open-source \texttt{CaDiCaL} 2.1.3~\cite{CaDiCaL2024,Pollitt2023} (default settings with \texttt{-{}-lrat -{}-binary}); proof soundness depends exclusively on LRAT proof verification and not on the solver. Every leaf proof was checked twice on identical proof bytes using two separately compiled binaries of \texttt{LRAT-Trim}~\cite{Pollitt2023,LRATTrim} (commit~\texttt{4231949}) invoked with \texttt{-{}-forward -{}-rup} (restricting checks to pure RUP steps without RAT steps), confirming exit code~$20$ and explicit \texttt{s VERIFIED} output with zero faults, and recording the SHA-256 digest and byte length of both the reconstructed leaf CNF and the verified proof. Checking with two separate builds of the same \texttt{LRAT-Trim} codebase guards against transient hardware or compilation faults rather than constituting two distinct checker implementations.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Distribution of the $982{,}019$ verified terminal leaves, $65{,}403$ multi-step refinement events, and $11{,}702.93$~GiB of double-checked binary LRAT certificates for \texttt{mirror-744.cnf}, grouped by the number $k$ of negative literals in each depth-$10$ root cube of \texttt{m10\_744.icnf}.\textsuperscript{\dag}}
+\label{tab:breakdown744}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$k$ & Root cubes & Verified leaves & Refinement events & Proof size (GiB) \\
+\midrule
+$0$  & $1$   & $1$         & $0$        & $0.00$ \\
+$1$  & $10$  & $10$        & $0$        & $0.01$ \\
+$2$  & $45$  & $45$        & $0$        & $0.14$ \\
+$3$  & $120$ & $120$       & $0$        & $0.95$ \\
+$4$  & $210$ & $375$       & $11$       & $8.32$ \\
+$5$  & $252$ & $6{,}535$   & $419$      & $69.59$ \\
+$6$  & $210$ & $30{,}284$  & $2{,}005$  & $352.07$ \\
+$7$  & $120$ & $112{,}494$ & $7{,}492$  & $1{,}342.55$ \\
+$8$  & $45$  & $300{,}600$ & $20{,}038$ & $3{,}614.39$ \\
+$9$  & $10$  & $373{,}492$ & $24{,}900$ & $4{,}460.98$ \\
+$10$ & $1$   & $158{,}063$ & $10{,}538$ & $1{,}853.94$ \\
+\midrule
+Total & $1{,}024$ & $982{,}019$ & $65{,}403$ & $11{,}702.93$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize\textsuperscript{\dag}\,Per-row proof sizes are rounded independently from exact byte counts to two decimal places (display sum $11{,}702.94$~GiB); the reported total $11{,}702.93$~GiB reflects the exact unrounded aggregate $12{,}565{,}923{,}628{,}174 / 2^{30}$~GiB ($11.429$~TiB).
+\end{table}
+
+Table~\ref{tab:breakdown744} summarizes the completed length-$744$ verification by root-cube polarity count $k$ (the number of negative literals, corresponding to forced blue positions in the root cube). Across all $1{,}024$ root cubes, the $982{,}019$ terminal leaves generated $12{,}565{,}923{,}628{,}174$~bytes ($11{,}702.93$~GiB, or $11.429$~TiB) of binary LRAT proofs, with zero open pieces and zero verification failures.
+
+To state plainly what is self-contained versus preserved for archival deposit for length~$744$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{Self-contained mathematical artifacts:} All three explicit witnesses (Table~\ref{tab:witnesses}) and the byte-exact specifications of \texttt{mirror-729.cnf} and \texttt{mirror-744.cnf} (Section~\ref{sec:cnf}) are contained in full within this paper.
+\item \emph{Archival verification record for length~$744$:} The depth-$10$ partition \texttt{m10\_744.icnf}, the complete $1{,}047{,}422$-line verification ledger (uncompressed SHA-256 digest {\footnotesize\nolinkurl{7c5f9e337f46cf8644a18a715426fefeadc21db43299dc5d75385ff97f6f8d8a}}) recording every refinement event, terminal assumption cube, leaf CNF digest, and verified LRAT proof digest, and $2{,}995$ retained compressed proof samples ($18.04$~GiB compressed, $34.94$~GiB uncompressed) are preserved for archival release. After completion of the full run, all $2{,}995/2{,}995$ retained samples were decompressed and re-verified from scratch against their recorded raw SHA-256 digests, reconstructed leaf CNF digests, and both \texttt{LRAT-Trim} binaries with zero discrepancies. Because archiving $11.43$~TiB exceeded local storage capacity, the remaining $979{,}024$ leaf proof files were verified twice in flight and discarded; independently replaying those leaves requires recomputing them from their recorded cubes.
+\end{enumerate}
+
+\begin{corollary}[Complete palindromic van der Waerden thresholds for $(3,28)$]\label{cor:main-result}
+Under the completed independent LRAT verifications of the exhaustive binary decision partitions of \texttt{mirror-729.cnf} and \texttt{mirror-744.cnf}, neither length~$729$ nor length~$744$ admits an admissible palindromic $(3,28)$ coloring. Consequently:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item the largest admissible odd length for palindromic $(3,28)$ colorings is $727$ and the largest admissible even length is $742$;
+\item every integer length $1 \le n \le 728$ is admissible, every odd length $n \ge 729$ and every even length $n \ge 744$ fails, and no length $n \ge 743$ is admissible; and
+\item the palindromic van der Waerden threshold pair is $\mathrm{pdw}(2;3,28) = (728,743)$ with palindromic span $\mathrm{pds}(2;3,28) = 15$, confirming the complete $t = 28$ row conjectured by Ahmed, Kullmann, and Snevily~\cite[Table~7]{AKS2014}.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For each $n \in \{729, 744\}$, every truth assignment to $X_1,\ldots,X_n$ satisfies a unique terminal leaf cube in the verified exhaustive binary decision partition of \texttt{mirror-}$n$\texttt{.cnf}. Since every terminal leaf formula is certified unsatisfiable by \texttt{LRAT-Trim}, both canonical formulas $\Phi_{729}$ and $\Phi_{744}$ are unsatisfiable. By Proposition~\ref{prop:cnf}, neither length~$729$ nor length~$744$ admits an admissible palindromic $(3,28)$ coloring, and Theorem~\ref{thm:main-reduction} yields~(i)--(iii).
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+
+\bibitem{AKS2014}
+T.~Ahmed, O.~Kullmann, and H.~Snevily,
+\emph{On the van der Waerden numbers $w(2;3,t)$},
+Discrete Applied Mathematics \textbf{174} (2014), 27--51,
+\href{https://doi.org/10.1016/j.dam.2014.05.007}{doi:10.1016/j.dam.2014.05.007}
+and preprint \url{https://arxiv.org/abs/1102.5433v4}
+
+\bibitem{CaDiCaL2024}
+A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks, and F.~Pollitt,
+\emph{CaDiCaL 2.0},
+in \emph{Computer Aided Verification (CAV 2024)}, Lecture Notes in Computer Science \textbf{14681}, Springer, 2024, pp.~133--152,
+\href{https://doi.org/10.1007/978-3-031-65627-9_7}{doi:10.1007/978-3-031-65627-9\_7}
+
+\bibitem{LRATTrim}
+A.~Biere and F.~Pollitt,
+\emph{LRAT-Trim} (LRAT proof trimmer and checker),
+public source repository, commit \texttt{4231949},
+\url{https://github.com/arminbiere/lrat-trim/tree/423194927df747528d5b7364806b5b77b2660c12}
+
+\bibitem{LRAT2017}
+L.~Cruz-Filipe, M.~J.~H.~Heule, W.~A.~Hunt~Jr., M.~Kaufmann, and P.~Schneider-Kamp,
+\emph{Efficient certified RAT verification},
+in \emph{Automated Deduction -- CADE 26}, Lecture Notes in Computer Science \textbf{10395}, Springer, 2017, pp.~220--236,
+\href{https://doi.org/10.1007/978-3-319-63046-5_14}{doi:10.1007/978-3-319-63046-5\_14}
+
+\bibitem{Heule2012}
+M.~J.~H.~Heule, O.~Kullmann, S.~Wieringa, and A.~Biere,
+\emph{Cube and conquer: Guiding CDCL SAT solvers by lookaheads},
+in \emph{Hardware and Software: Verification and Testing (HVC 2011)}, Lecture Notes in Computer Science \textbf{7261}, Springer, 2012, pp.~50--65,
+\href{https://doi.org/10.1007/978-3-642-34188-5_8}{doi:10.1007/978-3-642-34188-5\_8}
+
+\bibitem{March}
+M.~J.~H.~Heule,
+\emph{March} (Cube-and-Conquer partitioning software),
+public source repository, commit \texttt{705b60c},
+\url{https://github.com/marijnheule/CnC/tree/705b60c6491ef2b61988b3ce6ac674be1b90571d}
+
+\bibitem{Pollitt2023}
+F.~Pollitt, M.~Fleury, and A.~Biere,
+\emph{Faster LRAT checking than solving with CaDiCaL},
+in \emph{Theory and Applications of Satisfiability Testing (SAT 2023)}, LIPIcs \textbf{271}, Schloss Dagstuhl, 2023, pp.~21:1--21:12,
+\href{https://doi.org/10.4230/LIPIcs.SAT.2023.21}{doi:10.4230/LIPIcs.SAT.2023.21}
+
+\end{thebibliography}
+
+\end{document}
