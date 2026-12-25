@@ -1,0 +1,186 @@
+version: v0.4
+project:
+  name: >-
+    Palindromic van der Waerden thresholds (728, 743) for (3, 28), given two external LRAT checks
+  description: >-
+    All numbered results of the paper (version 2). A palindromic red-blue coloring of {1, ..., n} is admissible
+    for (3, 28) if it reads identically from both ends and avoids both monochromatic red 3-term arithmetic
+    progressions and monochromatic blue 28-term arithmetic progressions. The threshold pair pdw(2; 3, 28) = (p, q)
+    consists of the largest p such that every 1 <= n <= p is admissible and the smallest positive q such that no
+    n >= q is admissible, with palindromic span pds(2; 3, 28) = q - p. Ten of the twelve compared theorems are
+    proved unconditionally in Lean 4 using only Lean's three standard axioms: (lemma_2_1) Lemma 2.1,
+    parity-preserving end deletion for n >= 3 with parity descent and its contrapositive; (proposition_2_2)
+    Proposition 2.2 and Table 1, kernel-verified admissibility of the published length-727 (66 red, blue center
+    364) and length-742 (68 red) colorings and the derived length-728 coloring (sevenfold end trim of length 742),
+    showing all odd 1 <= n <= 727, all even 2 <= n <= 742, and all 1 <= n <= 728 are admissible; (theorem_1_2)
+    Theorem 1.2, complete reduction of pdw(2; 3, 28) = (728, 743) and pds(2; 3, 28) = 15 to the two finite
+    exclusions at lengths 729 and 744; (proposition_3_1_bijection, proposition_3_1_counts) Proposition 3.1 and
+    Table 2, exact encoding bijection between satisfying assignments of phiCNF n and admissible colorings for
+    every n : Nat (in particular every n >= 28), exact clause widths (2, 3, 28), and exact clause counts for
+    phiCNF 729 (142,701 clauses) and phiCNF 744 (148,638 clauses); (proposition_3_2) Proposition 3.2,
+    unsatisfiability of phiCNF 729 augmented with X_365 and forced blue center position 365;
+    (cube_tree_partition_sound, rup_refutation_sound, refinement_counts_744, nonvacuity_center_rup) Section 4
+    Cube-and-Conquer binary decision tree partition soundness (exact cover measure 1, unique leaf satisfaction,
+    UNSAT transfer), pure-RUP refutation soundness, Section 4.2(a) and Table 3 leaf-count identities (982,019
+    leaves, 65,403 refinements, 1,046,398 child cubes, 1,047,422 ledger records), and a valid RUP refutation
+    witness for phiCNF 729 with X_365 establishing non-vacuity. Two compared theorems (corollary_4_1 and
+    corollary_4_1_of_cube_rup) prove Corollary 4.1 — establishing pdw(2; 3, 28) = (728, 743) and span 15 — given
+    two explicit external computer-check hypotheses: the unsatisfiability of phiCNF 729 and phiCNF 744 (or, for
+    the pure-RUP fragment, complete binary decision tree partitions whose terminal leaf formulas each have a
+    valid RUP refutation), verified outside Lean with March, CaDiCaL 2.1.3, and LRAT-Trim (--forward --rup or
+    --no-trim for length 729; --forward --rup across 982,019 leaves and 11.429 TiB of binary LRAT proofs for
+    length 744).
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.CO, math.NT, cs.LO]
+  msc2020: [05D10, 11B25, 68T20]
+sources:
+- title: "The Palindromic van der Waerden Thresholds for (3, 28) Are (728, 743)"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25565467
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25565467
+  relationship: formalizes
+  note: >-
+    Preprint, version 2 (10.5281/zenodo.25626697). 10.5281/zenodo.25565467 is the concept DOI for all versions.
+    The numbers of the compared statements are those of version 2.
+- title: "On the van der Waerden numbers w(2; 3, t)"
+  authors: [Tanbir Ahmed, Oliver Kullmann, Hunter Snevily]
+  id: 10.1016/j.dam.2014.05.007
+  type: paper
+  location: https://doi.org/10.1016/j.dam.2014.05.007
+  relationship: reference
+  note: >-
+    Discrete Applied Mathematics 174 (2014), 27-51. Source of Definition 1.1, Lemma 2.1, Theorem 1.2, and the
+    published length-727 and length-742 colorings verified in Lean.
+- title: "Efficient certified RAT verification"
+  authors: [Luís Cruz-Filipe, Marijn J. H. Heule, Warren A. Hunt Jr., Matt Kaufmann, Peter Schneider-Kamp]
+  id: 10.1007/978-3-319-63046-5_14
+  type: paper
+  location: https://doi.org/10.1007/978-3-319-63046-5_14
+  relationship: reference
+  note: >-
+    CADE 26 (2017), pp. 220-236. LRAT proof-checking framework for the external SAT unsatisfiability checks
+    passed as hypotheses to Corollary 4.1.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Palindromic van der Waerden thresholds (728, 743) for (3, 28), given two external LRAT checks
+  abstract: >-
+    Machine-checked Lean 4 proofs of all numbered results of version 2 of the source paper: Theorem 1.2,
+    Lemma 2.1, Propositions 2.2, 3.1, and 3.2, Section 4 Cube-and-Conquer and RUP soundness plus leaf-count
+    identities, and Corollary 4.1. Every finite witness check (lengths 727, 742, and derived 728), parity
+    descent, the reduction to lengths 729 and 744, the canonical CNF encoding bijection and exact clause counts
+    (142,701 and 148,638 clauses), the forced blue center at length 729, the exact binary decision tree partition
+    cover measure and UNSAT transfer, pure-RUP refutation soundness, and a concrete RUP refutation witness are
+    proved unconditionally in Lean's kernel using only Lean's three standard axioms. Corollary 4.1 deduces
+    pdw(2; 3, 28) = (728, 743) and palindromic span 15 given two explicit typed hypotheses representing the
+    external LRAT-Trim unsatisfiability verifications of mirror-729.cnf (--forward --rup or --no-trim) and
+    mirror-744.cnf (--forward --rup across 982,019 terminal leaves and 11.429 TiB of binary LRAT certificates).
+status:
+  scope: >-
+    All 12 compared theorems cover every numbered result of version 2 (Theorem 1.2, Lemma 2.1, Proposition 2.2
+    with Table 1, Proposition 3.1 with Table 2, Proposition 3.2, and Corollary 4.1) plus Section 4
+    Cube-and-Conquer binary decision partition soundness, RUP refutation soundness, Section 4.2(a) and Table 3
+    leaf-count arithmetic, and a concrete RUP non-vacuity witness. Ten theorems are proved unconditionally with
+    no external hypotheses; Corollary 4.1 (in direct UNSAT and Cube-and-Conquer + RUP forms) takes two explicit
+    external computer-check hypotheses for the unsatisfiability of phiCNF 729 and phiCNF 744. Zero custom axioms
+    are declared. Not formalized in Lean are the external March/CaDiCaL/LRAT-Trim runs themselves (11.429 TiB of
+    binary LRAT proofs for length 744) and the ASCII DIMACS file SHA-256 checksums. CLAIM_MAP.tsv lists all rows.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Gemini]
+    tool_setup: "Written with the help of AI: Gemini wrote the Lean files."
+fidelity:
+  divergences: >-
+    Positions {1, ..., n} are indexed 0-based by Fin n (index i encodes position i + 1, reflection pairs i and j
+    with i + j + 1 = n); Table 1 lists leftReds727, leftReds742, and leftReds728 store the exact 1-based indices
+    printed in Table 1. Witness admissibility for lengths 727 and 742 is verified in Lean's kernel via a
+    soundness-proved BST check for red 3-APs and a residue-class gap checker for blue 28-APs. Proposition 3.1's
+    CNF bijection is proved for all n : Nat (strengthening n >= 28), and CubeTree partition soundness holds for
+    arbitrary binary decision trees without requiring distinct branch variables along a path (so cubesMeasure
+    sums 2^(-L.length) over leaf-path list lengths). ValidRupRefutation models the pure-RUP (--forward --rup)
+    fragment used for mirror-744.cnf; Section 4.1 checked mirror-729.cnf with --forward --rup or --no-trim, and
+    corollary_4_1 applies directly to any certified UNSAT proof regardless of mode. External SAT/LRAT
+    verification runs for mirror-729.cnf and mirror-744.cnf are supplied as typed hypotheses to Corollary 4.1
+    rather than replayed inside Lean's kernel.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: "Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: PalindromicVDW.Paper
+  statements:
+  - source: "Lemma 2.1, Section 2. Parity-preserving end deletion for n >= 3, part (i) parity descent, and part (ii) contrapositive."
+    lean: PalindromicVDW.Paper.lemma_2_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 2.2 and Table 1, Section 2. Kernel-verified admissibility and counts of the length-727, length-742, and derived length-728 witnesses, covering all odd 1 <= n <= 727, all even 2 <= n <= 742, and all 1 <= n <= 728."
+    lean: PalindromicVDW.Paper.proposition_2_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.2, Section 1. Unconditional admissibility through 727/742/728 and reduction of pdw(2; 3, 28) = (728, 743) and span 15 to lengths 729 and 744."
+    lean: PalindromicVDW.Paper.theorem_1_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 3.1 (bijection), Section 3. Explicit bijection between truth assignments satisfying phiCNF n and admissible palindromic (3, 28) colorings for all n : Nat (in particular n >= 28)."
+    lean: PalindromicVDW.Paper.proposition_3_1_bijection
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 3.1 (clause widths and counts) and Table 2, Section 3. Clause widths 2, 3, 28 and exact clause counts 142,701 (n = 729) and 148,638 (n = 744)."
+    lean: PalindromicVDW.Paper.proposition_3_1_counts
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 3.2, Section 3. Unsatisfiability of phiCNF 729 augmented with X_365 and forced blue center position 365."
+    lean: PalindromicVDW.Paper.proposition_3_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 4(b). Complete binary decision tree exact rational cover measure 1, unique satisfied terminal leaf cube, and Cube-and-Conquer UNSAT transfer."
+    lean: PalindromicVDW.Paper.cube_tree_partition_sound
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 4(c). Soundness of ValidRupRefutation (modeling LRAT-Trim --forward --rup) and combined Cube-and-Conquer + RUP UNSAT transfer."
+    lean: PalindromicVDW.Paper.rup_refutation_sound
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 4.2(a) and Table 3. Exact refinement-forest leaf count identities (982,019 leaves, 65,403 refinements, 1,046,398 child cubes, 1,047,422 ledger records) and Table 3 column sums."
+    lean: PalindromicVDW.Paper.refinement_counts_744
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 4.1, Section 4. Complete threshold pair pdw(2; 3, 28) = (728, 743) and span 15, given the two external LRAT-verified UNSAT hypotheses for phiCNF 729 and phiCNF 744."
+    lean: PalindromicVDW.Paper.corollary_4_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 4.1 (Cube-and-Conquer + RUP form), Section 4. Complete threshold pair pdw(2; 3, 28) = (728, 743) and span 15, given complete binary decision tree partitions T729, T744 with valid RUP refutations on all terminal leaves."
+    lean: PalindromicVDW.Paper.corollary_4_1_of_cube_rup
+    module: RegistryChallenge
+    status: proved
+  - source: "Non-vacuity witness for ValidRupRefutation on (phiCNF 729).withCube [centerLit729], Section 3-4."
+    lean: PalindromicVDW.Paper.nonvacuity_center_rup
+    module: RegistryChallenge
+    status: proved

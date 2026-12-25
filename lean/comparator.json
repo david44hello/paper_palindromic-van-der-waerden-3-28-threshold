@@ -1,0 +1,25 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalindromicVDW.Paper.lemma_2_1",
+    "PalindromicVDW.Paper.proposition_2_2",
+    "PalindromicVDW.Paper.theorem_1_2",
+    "PalindromicVDW.Paper.proposition_3_1_bijection",
+    "PalindromicVDW.Paper.proposition_3_1_counts",
+    "PalindromicVDW.Paper.proposition_3_2",
+    "PalindromicVDW.Paper.cube_tree_partition_sound",
+    "PalindromicVDW.Paper.rup_refutation_sound",
+    "PalindromicVDW.Paper.refinement_counts_744",
+    "PalindromicVDW.Paper.corollary_4_1",
+    "PalindromicVDW.Paper.corollary_4_1_of_cube_rup",
+    "PalindromicVDW.Paper.nonvacuity_center_rup"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
